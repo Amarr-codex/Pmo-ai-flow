@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-Powered PMO Automation Flow</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap');
+
+  :root {
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --border: #e5e7eb;
+    --accent: #6366f1;
+    --accent2: #ec4899;
+    --accent3: #f97316;
+    --accent4: #10b981;
+    --text: #111827;
+    --muted: #6b7280;
+    --node-bg: #ffffff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Colorful background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse at 10% 10%, rgba(99,102,241,0.12) 0%, transparent 50%),
+      radial-gradient(ellipse at 90% 20%, rgba(236,72,153,0.1) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 80%, rgba(249,115,22,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 70%, rgba(16,185,129,0.08) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  .wrapper {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 64px;
+    animation: fadeDown 0.8s ease both;
+  }
+
+  header .label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 16px;
+    font-weight: 700;
+  }
+
+  header h1 {
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 800;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #6366f1 0%, #ec4899 50%, #f97316 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  header p {
+    margin-top: 12px;
+    color: #6b7280;
+    font-size: 15px;
+  }
+
+  /* ── INPUTS SECTION ── */
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .inputs-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 0;
+  }
+
+  .input-node {
+    background: var(--node-bg);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+    cursor: default;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+
+  .input-node:nth-child(1) { border-top: 4px solid #6366f1; }
+  .input-node:nth-child(2) { border-top: 4px solid #ec4899; }
+  .input-node:nth-child(3) { border-top: 4px solid #f97316; }
+  .input-node:nth-child(4) { border-top: 4px solid #10b981; }
+  .input-node:nth-child(5) { border-top: 4px solid #3b82f6; }
+  .input-node:nth-child(6) { border-top: 4px solid #a855f7; }
+
+  .input-node:nth-child(1):hover { border-color: #6366f1; box-shadow: 0 8px 24px rgba(99,102,241,0.2); }
+  .input-node:nth-child(2):hover { border-color: #ec4899; box-shadow: 0 8px 24px rgba(236,72,153,0.2); }
+  .input-node:nth-child(3):hover { border-color: #f97316; box-shadow: 0 8px 24px rgba(249,115,22,0.2); }
+  .input-node:nth-child(4):hover { border-color: #10b981; box-shadow: 0 8px 24px rgba(16,185,129,0.2); }
+  .input-node:nth-child(5):hover { border-color: #3b82f6; box-shadow: 0 8px 24px rgba(59,130,246,0.2); }
+  .input-node:nth-child(6):hover { border-color: #a855f7; box-shadow: 0 8px 24px rgba(168,85,247,0.2); }
+
+  .input-node:hover { transform: translateY(-3px); }
+
+  .node-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    background: linear-gradient(135deg, #f0f0ff, #fce7f3);
+    border: 1px solid rgba(99,102,241,0.15);
+  }
+
+  .input-node:nth-child(1) .node-icon { background: linear-gradient(135deg, #ede9fe, #ddd6fe); }
+  .input-node:nth-child(2) .node-icon { background: linear-gradient(135deg, #fce7f3, #fbcfe8); }
+  .input-node:nth-child(3) .node-icon { background: linear-gradient(135deg, #ffedd5, #fed7aa); }
+  .input-node:nth-child(4) .node-icon { background: linear-gradient(135deg, #d1fae5, #a7f3d0); }
+  .input-node:nth-child(5) .node-icon { background: linear-gradient(135deg, #dbeafe, #bfdbfe); }
+  .input-node:nth-child(6) .node-icon { background: linear-gradient(135deg, #f3e8ff, #e9d5ff); }
+
+  .input-node .node-title {
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .input-node .node-sub {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* ── ARROW ── */
+  .arrow-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 0;
+    gap: 4px;
+    animation: fadeIn 1s ease both;
+  }
+
+  .arrow-line {
+    width: 2px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--accent), var(--accent2));
+    position: relative;
+  }
+
+  .arrow-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background: white;
+    padding: 4px 12px;
+    border: 2px solid var(--accent);
+    border-radius: 20px;
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(99,102,241,0.2);
+  }
+
+  /* ── AI CORE ── */
+  .ai-core {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6, #ec4899);
+    border: none;
+    border-radius: 20px;
+    padding: 32px;
+    margin-bottom: 0;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(99,102,241,0.35), 0 4px 16px rgba(236,72,153,0.2);
+  }
+
+  .ai-core::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: conic-gradient(from 0deg, transparent 0%, rgba(255,255,255,0.08) 25%, transparent 50%);
+    animation: spin 8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .ai-core-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+  }
+
+  .ai-brain {
+    flex-shrink: 0;
+    width: 90px; height: 90px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    border: 3px solid rgba(255,255,255,0.5);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 40px;
+    box-shadow: 0 0 30px rgba(255,255,255,0.3), 0 0 60px rgba(255,255,255,0.1);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 20px rgba(255,255,255,0.3); }
+    50% { box-shadow: 0 0 40px rgba(255,255,255,0.6), 0 0 80px rgba(255,255,255,0.2); }
+  }
+
+  .ai-info h2 {
+    font-size: 22px;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+
+  .ai-info p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.8);
+    margin-bottom: 16px;
+  }
+
+  .ai-capabilities {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .cap-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid;
+    letter-spacing: 1px;
+    font-weight: 700;
+  }
+
+  .cap-tag.green { color: #fff; border-color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.15); }
+  .cap-tag.purple { color: #fff; border-color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.15); }
+  .cap-tag.amber { color: #fff; border-color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.15); }
+
+  /* ── OUTPUTS ── */
+  .outputs-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .output-node {
+    background: var(--node-bg);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+    cursor: default;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+
+  .output-node:nth-child(1) { border-left: 4px solid #f97316; }
+  .output-node:nth-child(2) { border-left: 4px solid #ef4444; }
+  .output-node:nth-child(3) { border-left: 4px solid #3b82f6; }
+  .output-node:nth-child(4) { border-left: 4px solid #10b981; }
+  .output-node:nth-child(5) { border-left: 4px solid #a855f7; }
+  .output-node:nth-child(6) { border-left: 4px solid #ec4899; }
+
+  .output-node:nth-child(1):hover { border-color: #f97316; box-shadow: 0 8px 24px rgba(249,115,22,0.2); transform: translateY(-3px); }
+  .output-node:nth-child(2):hover { border-color: #ef4444; box-shadow: 0 8px 24px rgba(239,68,68,0.2); transform: translateY(-3px); }
+  .output-node:nth-child(3):hover { border-color: #3b82f6; box-shadow: 0 8px 24px rgba(59,130,246,0.2); transform: translateY(-3px); }
+  .output-node:nth-child(4):hover { border-color: #10b981; box-shadow: 0 8px 24px rgba(16,185,129,0.2); transform: translateY(-3px); }
+  .output-node:nth-child(5):hover { border-color: #a855f7; box-shadow: 0 8px 24px rgba(168,85,247,0.2); transform: translateY(-3px); }
+  .output-node:nth-child(6):hover { border-color: #ec4899; box-shadow: 0 8px 24px rgba(236,72,153,0.2); transform: translateY(-3px); }
+
+  .out-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  .output-node:nth-child(1) .out-icon { background: linear-gradient(135deg, #ffedd5, #fed7aa); }
+  .output-node:nth-child(2) .out-icon { background: linear-gradient(135deg, #fee2e2, #fecaca); }
+  .output-node:nth-child(3) .out-icon { background: linear-gradient(135deg, #dbeafe, #bfdbfe); }
+  .output-node:nth-child(4) .out-icon { background: linear-gradient(135deg, #d1fae5, #a7f3d0); }
+  .output-node:nth-child(5) .out-icon { background: linear-gradient(135deg, #f3e8ff, #e9d5ff); }
+  .output-node:nth-child(6) .out-icon { background: linear-gradient(135deg, #fce7f3, #fbcfe8); }
+
+  .out-content .out-title {
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 4px;
+    color: var(--text);
+  }
+
+  .out-content .out-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .out-content .out-metric {
+    margin-top: 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .output-node:nth-child(1) .out-metric { color: #f97316; }
+  .output-node:nth-child(2) .out-metric { color: #ef4444; }
+  .output-node:nth-child(3) .out-metric { color: #3b82f6; }
+  .output-node:nth-child(4) .out-metric { color: #10b981; }
+  .output-node:nth-child(5) .out-metric { color: #a855f7; }
+  .output-node:nth-child(6) .out-metric { color: #ec4899; }
+
+  /* ── IMPACT BAR ── */
+  .impact-bar {
+    margin-top: 48px;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6, #ec4899, #f97316);
+    border: none;
+    border-radius: 16px;
+    padding: 28px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 16px;
+    flex-wrap: wrap;
+    box-shadow: 0 16px 48px rgba(99,102,241,0.3), 0 4px 16px rgba(236,72,153,0.2);
+  }
+
+  .metric {
+    text-align: center;
+  }
+
+  .metric-value {
+    font-size: 36px;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1;
+  }
+
+  .metric-label {
+    font-size: 12px;
+    color: rgba(255,255,255,0.8);
+    margin-top: 4px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .metric-divider {
+    width: 1px;
+    height: 48px;
+    background: rgba(255,255,255,0.3);
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .inputs-grid { animation: fadeUp 0.7s 0.1s ease both; }
+  .ai-core { animation: fadeUp 0.7s 0.3s ease both; }
+  .outputs-grid { animation: fadeUp 0.7s 0.5s ease both; }
+  .impact-bar { animation: fadeUp 0.7s 0.7s ease both; }
+
+  /* Flowing dots on arrows */
+  .flowing-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+    animation: flowDown 1.5s ease-in-out infinite;
+  }
+
+  @keyframes flowDown {
+    0% { transform: translateY(-20px); opacity: 0; }
+    30% { opacity: 1; }
+    70% { opacity: 1; }
+    100% { transform: translateY(20px); opacity: 0; }
+  }
+
+  @media (max-width: 640px) {
+    .inputs-grid { grid-template-columns: 1fr 1fr; }
+    .outputs-grid { grid-template-columns: 1fr; }
+    .ai-core-inner { flex-direction: column; text-align: center; }
+    .ai-capabilities { justify-content: center; }
+    .metric-divider { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <header>
+    <div class="label">// Automation Architecture</div>
+    <h1>AI-Powered PMO<br>Automation Flow</h1>
+    <p>From fragmented data to intelligent decisions — automatically.</p>
+  </header>
+
+  <!-- INPUTS -->
+  <div class="section-label">Data Sources</div>
+  <div class="inputs-grid">
+    <div class="input-node">
+      <div class="node-icon">📋</div>
+      <div class="node-title">Jira</div>
+      <div class="node-sub">Tasks & Sprints</div>
+    </div>
+    <div class="input-node">
+      <div class="node-icon">💬</div>
+      <div class="node-title">Slack</div>
+      <div class="node-sub">Team Comms</div>
+    </div>
+    <div class="input-node">
+      <div class="node-icon">📧</div>
+      <div class="node-title">Email</div>
+      <div class="node-sub">Stakeholder Updates</div>
+    </div>
+    <div class="input-node">
+      <div class="node-icon">📊</div>
+      <div class="node-title">Spreadsheets</div>
+      <div class="node-sub">Budgets & Timelines</div>
+    </div>
+    <div class="input-node">
+      <div class="node-icon">📅</div>
+      <div class="node-title">Calendar</div>
+      <div class="node-sub">Milestones & Deadlines</div>
+    </div>
+    <div class="input-node">
+      <div class="node-icon">🔗</div>
+      <div class="node-title">APIs</div>
+      <div class="node-sub">Live Integrations</div>
+    </div>
+  </div>
+
+  <!-- ARROW DOWN -->
+  <div class="arrow-section">
+    <div class="arrow-line"></div>
+    <div class="flowing-dot"></div>
+    <div class="arrow-label">ingestion + parsing</div>
+    <div class="flowing-dot" style="animation-delay:0.5s"></div>
+    <div class="arrow-line"></div>
+  </div>
+
+  <!-- AI CORE -->
+  <div class="ai-core">
+    <div class="ai-core-inner">
+      <div class="ai-brain">🤖</div>
+      <div class="ai-info">
+        <h2>AI Agent Core</h2>
+        <p>Multi-model reasoning engine with contextual memory</p>
+        <div class="ai-capabilities">
+          <span class="cap-tag green">Risk Detection</span>
+          <span class="cap-tag green">Trend Analysis</span>
+          <span class="cap-tag purple">Natural Language</span>
+          <span class="cap-tag purple">Pattern Recognition</span>
+          <span class="cap-tag amber">Decision Support</span>
+          <span class="cap-tag amber">Action Tracking</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ARROW DOWN -->
+  <div class="arrow-section">
+    <div class="arrow-line" style="background: linear-gradient(to bottom, var(--accent2), var(--accent3));"></div>
+    <div class="flowing-dot" style="background: var(--accent3); box-shadow: 0 0 8px var(--accent3);"></div>
+    <div class="arrow-label" style="color: var(--accent3); border-color: var(--accent3); box-shadow: 0 2px 8px rgba(249,115,22,0.2);">automated outputs</div>
+    <div class="flowing-dot" style="background: var(--accent3); box-shadow: 0 0 8px var(--accent3); animation-delay:0.5s"></div>
+    <div class="arrow-line" style="background: linear-gradient(to bottom, var(--accent2), var(--accent3));"></div>
+  </div>
+
+  <!-- OUTPUTS -->
+  <div class="section-label">Automated Outputs</div>
+  <div class="outputs-grid">
+    <div class="output-node">
+      <div class="out-icon">📰</div>
+      <div class="out-content">
+        <div class="out-title">Executive Briefing</div>
+        <div class="out-desc">Daily 7am summary synthesized across all projects — no manual compilation.</div>
+        <div class="out-metric">↻ Daily @ 07:00</div>
+      </div>
+    </div>
+    <div class="output-node">
+      <div class="out-icon">🚨</div>
+      <div class="out-content">
+        <div class="out-title">Risk Alerts</div>
+        <div class="out-desc">Proactive red-flag detection before PMs or stakeholders notice drift.</div>
+        <div class="out-metric">↻ Real-time monitoring</div>
+      </div>
+    </div>
+    <div class="output-node">
+      <div class="out-icon">✉️</div>
+      <div class="out-content">
+        <div class="out-title">Stakeholder Comms</div>
+        <div class="out-desc">Auto-drafted updates, reports and escalations in your voice and style.</div>
+        <div class="out-metric">↻ Event-triggered</div>
+      </div>
+    </div>
+    <div class="output-node">
+      <div class="out-icon">📌</div>
+      <div class="out-content">
+        <div class="out-title">Action Item Tracking</div>
+        <div class="out-desc">Monitors 12+ workstreams and auto-follows up when things go quiet.</div>
+        <div class="out-metric">↻ Continuous sweep</div>
+      </div>
+    </div>
+    <div class="output-node">
+      <div class="out-icon">📈</div>
+      <div class="out-content">
+        <div class="out-title">Board-Ready Slides</div>
+        <div class="out-desc">Status decks generated automatically, ready for review in minutes.</div>
+        <div class="out-metric">↻ Weekly cadence</div>
+      </div>
+    </div>
+    <div class="output-node">
+      <div class="out-icon">🧠</div>
+      <div class="out-content">
+        <div class="out-title">Decision Recommendations</div>
+        <div class="out-desc">Data-backed options surfaced at the right moment to the right person.</div>
+        <div class="out-metric">↻ On-demand</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMPACT -->
+  <div class="impact-bar">
+    <div class="metric">
+      <div class="metric-value">80%</div>
+      <div class="metric-label">time on decisions</div>
+    </div>
+    <div class="metric-divider"></div>
+    <div class="metric">
+      <div class="metric-value">12+</div>
+      <div class="metric-label">workstreams tracked</div>
+    </div>
+    <div class="metric-divider"></div>
+    <div class="metric">
+      <div class="metric-value">7am</div>
+      <div class="metric-label">daily briefing</div>
+    </div>
+    <div class="metric-divider"></div>
+    <div class="metric">
+      <div class="metric-value">0</div>
+      <div class="metric-label">manual status reports</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
